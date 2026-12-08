@@ -438,28 +438,51 @@ function shiftKitchenRowAfterResize(moduleId,oldCenter,axis,oldWidth,newWidth){
 function isWoodCountertopDecor(key){
  const id=String(key||'').replace(/^countertop_/,'');
  const label=String(countertopDecors.find(d=>String(d.id)===id)?.label||'').toLowerCase();
- return /(дуб|сосна|ясен|орех|бук|ольх|венге|дерев|лиственниц|акаци|тик|палисандр|кл[её]н|сандал|груша)/i.test(label);
+ return /(дуб|сосна|ясен|орех|бук|ольх|венге|дерев|лиственниц|акаци|тик|палисандр|кл[её]н|сандал|груша|oak|wood|walnut|ash|beech|pine|alder|birch|maple|teak|acacia|hickory|cherry|elm|larch|cedar)/i.test(label);
 }
 function setCountertopTextureScale(texture,widthMm=600,heightMm=600,key=''){
  if(!texture)return;
- // Любой недревесный декор (мрамор, камень, бетон и т.п.) показываем
- // ОДИН раз на всей плоскости столешницы — без плиток и повторов по 300 мм.
- // Древесный декор сохраняет непрерывный рисунок по длине и пропорции исходника.
+ // На столешнице показываем один цельный фрагмент декора без тайлинга.
+ // Сначала сохраняем пропорции исходного JPG: изображение обрезается по центру,
+ // а не растягивается под форму столешницы.
  const wood=isWoodCountertopDecor(key);
  const apply=()=>{
-  const image=texture.image,iw=image?.naturalWidth||image?.videoWidth||image?.width||0,ih=image?.naturalHeight||image?.videoHeight||image?.height||0;
+  const image=texture.image;
+  let iw=image?.naturalWidth||image?.videoWidth||image?.width||0;
+  let ih=image?.naturalHeight||image?.videoHeight||image?.height||0;
   if(!(iw>0&&ih>0))return;
-  const aspect=iw/ih;
-  texture.wrapS=THREE.ClampToEdgeWrapping;texture.wrapT=THREE.ClampToEdgeWrapping;
-  texture.offset.set(0,0);texture.center.set(0,0);texture.rotation=0;
-  if(wood){
-   // Одна исходная полоса по всей длине; высота рассчитывается по пропорциям JPG.
-   texture.repeat.set(600/Math.max(1,widthMm),600*aspect/Math.max(1,widthMm));
-  }else{
-   // Вся исходная картинка ровно один раз покрывает всю столешницу:
-   // U — от левого до правого края, V — от заднего до переднего.
-   texture.repeat.set(600/Math.max(1,widthMm),600/Math.max(1,heightMm));
+  const targetAspect=Math.max(1,widthMm)/Math.max(1,heightMm);
+  if(!texture.userData?.countertopCropped){
+   let source=image;
+   // Древесный декор с вертикальной исходной фотографией разворачиваем,
+   // чтобы волокна шли вдоль длинной стороны столешницы.
+   if(wood&&ih>iw){
+    const rotated=document.createElement('canvas');
+    rotated.width=ih;rotated.height=iw;
+    const rctx=rotated.getContext('2d');
+    rctx.translate(rotated.width/2,rotated.height/2);
+    rctx.rotate(Math.PI/2);
+    rctx.drawImage(image,-iw/2,-ih/2);
+    source=rotated;iw=source.width;ih=source.height;
+   }
+   let sx=0,sy=0,sw=iw,sh=ih;
+   if(iw/ih>targetAspect){sw=ih*targetAspect;sx=(iw-sw)/2}
+   else{sh=iw/targetAspect;sy=(ih-sh)/2}
+   const canvas=document.createElement('canvas');
+   canvas.width=Math.max(1,Math.round(sw));
+   canvas.height=Math.max(1,Math.round(sh));
+   const ctx=canvas.getContext('2d');
+   ctx.drawImage(source,sx,sy,sw,sh,0,0,canvas.width,canvas.height);
+   texture.image=canvas;
+   texture.userData={...(texture.userData||{}),countertopCropped:true};
   }
+  texture.wrapS=THREE.ClampToEdgeWrapping;
+  texture.wrapT=THREE.ClampToEdgeWrapping;
+  texture.offset.set(0,0);texture.center.set(0,0);texture.rotation=0;
+  // UV столешницы заданы в миллиметрах с шагом 600 мм;
+  // эти коэффициенты сводят весь рисунок ровно к одному изображению.
+  texture.repeat.set(600/Math.max(1,widthMm),600/Math.max(1,heightMm));
+  texture.colorSpace=THREE.SRGBColorSpace;
   texture.needsUpdate=true;
  };
  apply();
