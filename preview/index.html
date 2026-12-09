@@ -818,7 +818,8 @@ function addPNS6002(){
  // Полки толщиной 16 мм; над верхней нишей — закрытая секция с внутренней полкой.
  const drawerOpening=360,ovenOpening=600,microOpening=390,drawerFaceH=357;
  // Нижний фасад начинается на 1 мм выше дна; полка заходит на 2 мм за его верхний край.
- const shelf1Y=innerBottom+1+drawerFaceH+ t/2-2;
+ // Между верхней кромкой фасада и нижней плоскостью полки оставляем 2 мм.
+ const shelf1Y=innerBottom+1+drawerFaceH+2+t/2;
  const ovenBottom=shelf1Y+t/2;
  const shelf2Y=ovenBottom+ovenOpening+t/2;
  const microBottom=shelf2Y+t/2;
@@ -835,7 +836,8 @@ function addPNS6002(){
  addPart('back','Задняя стенка ПНС 600/2',innerW,innerTop-innerBottom,4,0,(innerTop+innerBottom)/2,backZ,'milk',4);
  // Ящик: фасад 357 x 597 мм (проём 360 мм, общий зазор 3 мм).
  const drawerId=id+'-drawer-1',drawerW=innerW-26,drawerH=180,drawerD=450;
- const drawerFaceY=innerBottom+1+drawerFaceH/2,drawerZ=caseD/2-drawerD/2;
+ const drawerFaceBottom=innerBottom+1;
+ const drawerFaceY=drawerFaceBottom+drawerFaceH/2,drawerZ=caseD/2-drawerD/2;
  const drawerFace=addPart('facade','Фасад ящика ПНС 600/2',597,drawerFaceH,16,0,drawerFaceY,frontZ,'green',16);
  Object.assign(drawerFace.userData,{drawerId,drawerFront:true,drawerIndex:1,drawerOpenProgress:0,drawerDepth:drawerD});
  const sideX=drawerW/2-8,boxY=drawerFaceY,boxZ=drawerZ;
