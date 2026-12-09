@@ -1624,10 +1624,11 @@ window.CADVoiceAPI = {
   },
   execute(action) {
     const n = v => Number.isFinite(Number(v)) ? Math.round(Number(v)) : null;
+    const bounded = (v,min,max,fallback) => v==null ? fallback : Math.max(min,Math.min(max,n(v) ?? fallback));
     const select = id => { const p=parts.find(x=>x.userData.partId===Number(id)); if(!p) throw new Error("Деталь не найдена"); selectPart(p,!!action.individual); return true; };
     switch(action.type) {
       case "add_module": {
-        const w=n(action.width)||800,h=n(action.height)||720,d=n(action.depth)||520;
+        const w=bounded(action.width,100,5000,800),h=bounded(action.height,200,3000,720),d=bounded(action.depth,250,2000,520);
         const buttons={base:"addBase",drawers2:"addDrawers2",drawers3:"addDrawersLarge",drawers4:"addDrawers4",sink:"addSink",oven:"addOven",wardrobe:"addWardrobe",upper:"addUpperCabinet",corner:"addCornerStraight",corner_mirror:"addCornerMirror",countertop:"addCountertop",refrigerator:"addRefrigerator"};
         if(action.name==="base" && (w!==800||h!==720||d!==520)) addCabinet(w,h,d,true,true);
         else if(action.name==="wardrobe" && (w!==800||h!==2000||d!==600)) addCabinet(w,h,d,true,false);
@@ -1641,22 +1642,22 @@ window.CADVoiceAPI = {
       case "set_module_dimensions": {
         if(!selected) throw new Error("Сначала выбери модуль");
         selectPart(selected,false);
-        if(action.width!=null)$("moduleW").value=n(action.width);
-        if(action.height!=null)$("moduleH").value=n(action.height);
-        if(action.depth!=null)$("moduleD").value=n(action.depth);
+        if(action.width!=null)$("moduleW").value=bounded(action.width,100,5000,800);
+        if(action.height!=null)$("moduleH").value=bounded(action.height,200,3000,720);
+        if(action.depth!=null)$("moduleD").value=bounded(action.depth,250,2000,520);
         applyModuleDimensions();
         return true;
       }
       case "set_part_dimensions": {
         if(!selected) throw new Error("Сначала выбери деталь");
         if(!individualMode) selectPart(selected,true);
-        for(const [key,id] of [["width","partW"],["height","partH"],["depth","partD"],["x","posX"],["y","posY"],["z","posZ"]]) if(action[key]!=null) $(id).value=n(action[key]);
-        if(action.material) $("partMat").value=action.material;
+        for(const [key,id,min,max] of [["width","partW",1,10000],["height","partH",1,10000],["depth","partD",1,10000],["x","posX",-15000,15000],["y","posY",1,10000],["z","posZ",-15000,15000]]) if(action[key]!=null) $(id).value=bounded(action[key],min,max,1);
+        if(action.material && [...$("partMat").options].some(option=>option.value===action.material)) $("partMat").value=action.material;
         applyProperties();
         return true;
       }
       case "duplicate_selected": if(!selected)throw new Error("Сначала выбери объект"); duplicateSelected(); return true;
-      case "rotate_selected": if(!selected)throw new Error("Сначала выбери модуль"); turnSelectedModule(action.direction==="left"?-1:1); return true;
+      case "rotate_selected": if(!selected)throw new Error("Сначала выбери модуль"); if(!["left","right"].includes(action.direction))throw new Error("Неизвестное направление поворота"); turnSelectedModule(action.direction==="left"?-1:1); return true;
       case "add_shelf": addByType("shelf"); return true;
       case "add_facade": addByType("facade"); return true;
       default: throw new Error("Это действие пока не поддерживается тестовым помощником");
