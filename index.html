@@ -814,10 +814,10 @@ function addPNS6002(){
  // Верх и низ корпуса.
  addPart('panel','Верхняя панель ПНС 600/2',innerW,t,caseD,0,bodyTop-t/2,0,'stone',t);
  addPart('panel','Нижняя панель ПНС 600/2',innerW,t,caseD,0,bodyBottom+t/2,0,'stone',t);
- // Открытая средняя ниша с двумя полками, как на заводском фронтальном рисунке.
- const nicheBottom=bodyBottom+320,nicheTop=bodyTop-698,nicheH=nicheTop-nicheBottom;
- addPart('shelf','Полка открытой ниши нижняя',innerW,t,caseD-5,0,nicheBottom+nicheH/3,0,'stone',t);
- addPart('shelf','Полка открытой ниши верхняя',innerW,t,caseD-5,0,nicheBottom+nicheH*2/3,0,'stone',t);
+ // Центральная часть разделена одной полкой на две ниши:
+ // верхняя 380 мм под СВЧ, нижняя 600 мм под духовой шкаф.
+ const nicheBottom=bodyBottom+320,nicheTop=bodyTop-698;
+ addPart('shelf','Полка-разделитель ниш СВЧ и духовки',innerW,t,caseD-5,0,nicheBottom+600+t/2,0,'stone',t);
  // Задние стенки только закрытых верхнего и нижнего отсеков.
  addPart('back','Задняя стенка верхнего отсека',w-4,360,4,0,bodyTop-180,-caseD/2+2,'milk',4);
  addPart('back','Задняя стенка нижнего отсека',w-4,320,4,0,bodyBottom+160,-caseD/2+2,'milk',4);
@@ -850,7 +850,7 @@ function addPNS6002(){
  const viewOffset=camera.position.clone().sub(controls.target).normalize().multiplyScalar(2600);
  controls.target.copy(center);camera.position.copy(center).add(viewOffset);controls.update();
  selectPart(group.find(p=>p.userData.name==='Боковина левая ПНС 600/2')||group[0],false);
- $('hint').textContent='Установлен пенал ПНС 600/2 ДСВ: 2118 × 600 × 574 мм, верхний фасад, открытая ниша с двумя полками и нижний ящик. Фасады без ручек — ручки в комплект не входят.';
+ $('hint').textContent='Установлен пенал ПНС 600/2 ДСВ: 2118 × 600 × 574 мм, верхний фасад, две ниши под СВЧ и духовку и нижний ящик. Фасады без ручек — ручки в комплект не входят.';
 }
 
 function addUpperCabinet(w=800,h=720,d=330,deferWallPlacement=false){
