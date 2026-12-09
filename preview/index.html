@@ -843,9 +843,13 @@ function addPNS6002(){
  addPart('drawerPart','Ящик ПНС 600/2 — боковина правая',16,drawerH,drawerD,sideX,boxY,boxZ,'stone',16).userData={...parts[parts.length-1].userData,...drawerExtra};
  addPart('drawerPart','Ящик ПНС 600/2 — задняя стенка',drawerW-32,drawerH,16,0,boxY,boxZ-drawerD/2+8,'stone',16).userData={...parts[parts.length-1].userData,...drawerExtra};
  addPart('drawerPart','Ящик ПНС 600/2 — дно 3 мм',drawerW-32,3,drawerD-16,0,boxY-drawerH/2+1.5,boxZ+8,'milk',3).userData={...parts[parts.length-1].userData,...drawerExtra};
- // Верхний фасад закрывает всю верхнюю секцию; высота фасада = проём минус 3 мм.
- const upperFaceH=Math.round(upperClear-3);
- const upperFace=addPart('facade','Верхний фасад ПНС 600/2',597,upperFaceH,16,0,(upperBottom+upperTop)/2,frontZ,'green',16);
+ // Верхний фасад: 844 мм по согласованному расчёту 2200-360-600-2-390-2-2.
+ // Верхняя кромка оставляет 2 мм до верха корпуса; фасад расположен спереди,
+ // внутренняя полка остаётся за ним.
+ const upperFaceH=844;
+ const upperFaceTop=bodyTop-2;
+ const upperFaceY=upperFaceTop-upperFaceH/2;
+ const upperFace=addPart('facade','Верхний фасад ПНС 600/2',597,upperFaceH,16,0,upperFaceY,frontZ,'green',16);
  upperFace.userData.cornerHingeSide=-1;
  // Две видимые петли на левой стороне верхнего фасада; при переносе к другой стене
  // корпус, фасад и петли поворачиваются как единый модуль.
